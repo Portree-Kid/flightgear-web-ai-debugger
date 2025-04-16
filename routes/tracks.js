@@ -13,16 +13,17 @@ var cron = require('node-cron');
 const JsonDB = require('node-json-db').JsonDB;
 const Config = require('node-json-db/dist/lib/JsonDBConfig').Config;
 
-const dbRead = new JsonDB(new Config("files", true, false, '/'));
+const dbWrite = new JsonDB(new Config("files", true, false, '/'));
+
+//const dbRead = new JsonDB(new Config("files", true, false, '/'));
 
 console.log('Started Cron ');
 
 cron.schedule('* * * * *', () => {
   try {
-    dbRead.load();
+//    dbRead.load();
     var fileCount = 100;
     console.log('Scanning ' + fileCount + ' files');
-    const dbWrite = new JsonDB(new Config("files", true, false, '/'));
     var files = fs.readdirSync(dir).map(function (fileName) {
       var time = 1000000000;
       try {
@@ -79,7 +80,18 @@ cron.schedule('* * * * *', () => {
                   skip_empty_lines: true,
                   relax_column_count: true
                 });
+
+                var lastLat = 0;
+                var lastLon = 0;
+
+                var uniquePoints = 0;
                 records.forEach(line => {
+                  if (lastLat!=line.Lat&&lastLon!=line.Lon) {
+                    uniquePoints++;
+                    lastLat = line.Lat;
+                    lastLon = line.Lon;
+                  }
+
                   departure = line.Departure;
                   arrival = line.Arrival;
                   var leg = line.Leg;
@@ -93,7 +105,7 @@ cron.schedule('* * * * *', () => {
                 }
                 );
                 n[3] = legs;
-                n[4] = records.length;
+                n[4] = uniquePoints;
                 n[5] = departure;
                 n[6] = arrival;
                 console.log("Storing ");
@@ -134,7 +146,7 @@ router.get('/aircraft', function (req, res, next) {
   },
     (x, points) => {
       var simplified = simplify(points, 0.0001);
-      fs.writeFileSync(geoJsonFilename, simplified.toString());
+      fs.writeFileSync(geoJsonFilename, JSON.stringify(simplified));
       res.send(simplified);
       return;
     });
@@ -158,7 +170,8 @@ router.get('/wps', function (req, res, next) {
   },
     (x, points) => {
       var simplified = simplify(points, 0.0001);
-      fs.writeFileSync(geoJsonFilename, simplified.toString());
+      console.log(typeof simplified);
+      fs.writeFileSync(geoJsonFilename, JSON.stringify(simplified));
       res.send(simplified);
       return;
     });
@@ -166,7 +179,8 @@ router.get('/wps', function (req, res, next) {
 
 router.get('/listFiles', function (req, res, next) {
   //  db.getData("/").then(files => res.send(files.map(element => { Object.entries(element)[0] })));
-  dbRead.getData("/").then(files => res.send(Object.entries(files).map(element => element[1])));
+//  dbRead.getData("/").then(files => res.send(Object.entries(files).map(element => element[1])));
+dbWrite.getData("/").then(files => res.send(Object.entries(files).map(element => element[1])));
 });
 
 module.exports = router;

@@ -3,19 +3,23 @@
     "version": "0.0.0",
     "private": true,
     "scripts": {
-      "start": "node ./bin/www",
-      "build": "browserify map.js --s map_module -o public/javascripts/map.js &&  cp node_modules/leaflet/dist/leaflet.css public/stylesheets/leaflet.css && cp node_modules/leaflet-sidebar-v2/css/leaflet-sidebar.css public/stylesheets/leaflet-sidebar.css && cp -r node_modules/@fortawesome/fontawesome-free/ public/stylesheets/ && cp node_modules/gridjs/dist/theme/mermaid.min.css public/stylesheets/mermaid.min.css && cp node_modules/gridjs/dist/gridjs.js public/javascripts/gridjs.js"
+        "start": "export PORT=9191 && node ./bin/www",
+        "build": "browserify map.js --s map_module -o public/javascripts/map.js &&  cp node_modules/leaflet/dist/leaflet.css public/stylesheets/leaflet.css && cp node_modules/leaflet-sidebar-v2/css/leaflet-sidebar.css public/stylesheets/leaflet-sidebar.css && cp -r node_modules/@fortawesome/fontawesome-free/ public/stylesheets/ && cp node_modules/gridjs/dist/theme/mermaid.min.css public/stylesheets/mermaid.min.css && cp node_modules/gridjs/dist/gridjs.js public/javascripts/gridjs.js"
     },
     "dependencies": {
-      "@fortawesome/fontawesome-free": "^6.7.2",
-      "cookie-parser": "~1.4.4",
-      "csv2geojson": "^5.1.2",
-      "debug": "~2.6.9",
-      "express": "~4.16.1",
-      "gridjs": "^6.2.0",
-      "leaflet-easybutton": "^2.4.0",
-      "leaflet-sidebar-v2": "^3.2.3",
-      "morgan": "~1.9.1"
+        "@fortawesome/fontawesome-free": "^6.7.2",
+        "cookie-parser": "~1.4.4",
+        "csv-parse": "^5.6.0",
+        "csv2geojson": "^5.1.2",
+        "debug": "~2.6.9",
+        "express": "~4.16.1",
+        "gridjs": "^6.2.0",
+        "leaflet-easybutton": "^2.4.0",
+        "leaflet-sidebar-v2": "^3.2.3",
+        "morgan": "~1.9.1",
+        "node-cron": "^3.0.3",
+        "node-json-db": "^2.3.1",
+        "simplify-geojson": "^1.0.5",
+        "turf": "^3.0.14"
     }
-  }
-  
+}

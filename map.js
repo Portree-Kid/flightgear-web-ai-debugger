@@ -61,6 +61,7 @@ function keyFor(item) {
   
   //require('leaflet');
   var L = require('leaflet');
+  const turf = require('turf');
   require('leaflet-easybutton');
   
   window.onload = function (e) {
@@ -222,18 +223,53 @@ function keyFor(item) {
       mymap.fitBounds(g.getBounds());
     }
     );
+    var geojsonMarkerOptions = {
+      radius: 5,
+      fillColor: "#ff7800",
+      color: "#000",
+      weight: 1,
+      opacity: 1,
+      fillOpacity: 0.8,
+    };
+
+    const fontAwesomeIcon = L.divIcon({
+      html: '<i class="fa-solid fa-circle-pause"></i>',
+      iconSize: [20, 20],
+      className: 'myDivIcon'
+    });    
+    var geojsonWarningMarkerOptions = {
+      radius: 5,
+      fillColor: "#ffee00",
+      color: "red",
+      weight: 1,
+      opacity: 1,
+      fillOpacity: 0.8,
+      icon:  fontAwesomeIcon
+    };
+
     backend.aircraft(filename).then((data) => {
       aircraftLayer.clearLayers();
       L.geoJson(removeDuplicates(data), {
         pointToLayer: function (feature, latlng) {
-          //        console.log(feature.properties);
+          //        console.log(feature.properties);          
           var dist = L.latLng(latlng).distanceTo([feature.properties['WP Lat'], feature.properties['WP Lon']]);
-          var aircraft = L.circleMarker(latlng, geojsonMarkerOptions).bindTooltip(
-            feature.properties.Name + "<BR>" +
-            "DistToGo : " + Math.round(feature.properties.dist_to_go_m * 1000) / 1000 + "<BR>" +
-            "Speed : " + Math.round(feature.properties.speed * 1000) / 1000 + "<BR>" +
-            "TGT Speed : " + Math.round(feature.properties.tgt_speed * 1000) / 1000 + "<BR>"
-          );
+          var aircraft;
+          if (feature.properties['blockerId']>0) {
+            aircraft = L.marker(latlng, geojsonWarningMarkerOptions).bindTooltip(
+              feature.properties.Name + "<BR>" +
+              "DistToGo : " + Math.round(feature.properties.dist_to_go_m * 1000) / 1000 + "<BR>" +
+              "Speed : " + Math.round(feature.properties.speed * 1000) / 1000 + "<BR>" +
+              "TGT Speed : " + Math.round(feature.properties.tgt_speed * 1000) / 1000 + "<BR>" +
+              "Blocked By : " + feature.properties.blockerId + "<BR>"
+            );
+          } else {
+            aircraft = L.circleMarker(latlng, geojsonMarkerOptions).bindTooltip(
+              feature.properties.Name + "<BR>" +
+              "DistToGo : " + Math.round(feature.properties.dist_to_go_m * 1000) / 1000 + "<BR>" +
+              "Speed : " + Math.round(feature.properties.speed * 1000) / 1000 + "<BR>" +
+              "TGT Speed : " + Math.round(feature.properties.tgt_speed * 1000) / 1000 + "<BR>"
+            );  
+          }
           aircraft.on("click", event => {
             console.log(feature.properties);
             pointerLayer.clearLayers();
@@ -243,10 +279,10 @@ function keyFor(item) {
             var bearing = Number(feature.properties.hdg);
             var options = { units: 'kilometers' };
             // turf.point([Number(latlng.lng), Number(latlng.lat)]), Number(feature.properties.speed), Number(feature.properties.heading)
-            var point2 = turf.destination(point, distance, bearing, options);
+            var point2 = turf.destination(point, distance, bearing, 'kilometers');
             L.polyline([turfToLatLng(point), turfToLatLng(point2)], { color: 'green', interactive: false }).addTo(pointerLayer);
             var leaddistance = Number(feature.properties.Leaddistance) / 3000;
-            var leadPoint = turf.destination(point, leaddistance, bearing, options);
+            var leadPoint = turf.destination(point, leaddistance, bearing, 'kilometers');
             L.polyline([turfToLatLng(point), turfToLatLng(leadPoint)], { color: 'yellow', interactive: false }).addTo(pointerLayer);
             /* remove a panel */
             sidebar.open('pointinfo');
