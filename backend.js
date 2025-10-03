@@ -4,8 +4,8 @@ exports.aircraft = async function (filename, cb) {
   await $.get("/tracks/aircraft", "filename=" + filename, function (response) {
     console.log(response);
     data = response;
-  }).error(function () {
-    alert("Sorry could not proceed");
+  }).error(function (err) {
+    alert("Could not load aircraft " + err);
   });
 
   return data;
@@ -17,8 +17,8 @@ exports.wps = async function (filename, cb) {
     console.log(response);
     data = response;
     console.log(data);
-  }).error(function () {
-    alert("Sorry could not proceed");
+  }).error(function (err) {
+    alert("Could not load waypoints " + err);
   });
   console.log(data);
   return data;
@@ -27,10 +27,10 @@ exports.wps = async function (filename, cb) {
 exports.listFiles = async function () {
   var data = "hello";
   await $.get("/tracks/listFiles", function (response) {
-    console.log(response);
+    // console.log(response);
     data = response;
-  }).error(function () {
-    alert("Sorry could not proceed");
+  }).error(function (err) {
+    alert("Could not list files " + JSON.stringify(err));
   });
 
   return data;

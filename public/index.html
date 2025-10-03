@@ -1,16 +1,42 @@
 <html>
 
 <head>
-	<title>Express</title>
+	<title>Flightgear AI Web Debugger</title>
 	<link rel="stylesheet" href="/stylesheets/style.css">
 	<link rel="stylesheet" href="stylesheets/leaflet.css">
 	<link rel="stylesheet" href="stylesheets/leaflet-sidebar.css">
 	<link rel="stylesheet" href="stylesheets/fontawesome-free/css/all.css">
 	<link rel="stylesheet" href="stylesheets/mermaid.min.css">
+
+	<style>
+		i {
+			margin-top: 10px
+		}
+
+		.flight_box {
+			position: absolute;
+			top: 0;
+			z-index: 9999;
+			text-align: center;
+			left: 50%;
+			margin-left: -75px;
+			background-color: white;
+			display: inline-block;
+			padding: 20px;
+		}
+		.ParkingIcon {
+			background-color: white;
+			display: inline-block;
+			padding: 5px;
+		}
+	</style>
+
 </head>
 
 <body>
 	<script type="text/javascript" src="https://code.jquery.com/jquery-1.7.1.min.js"></script>
+	<div class="flight_box">No Flight</div>
+
 	<div id="map"></div>
 	<script src="javascripts/map.js"></script>
 
